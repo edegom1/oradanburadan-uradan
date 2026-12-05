@@ -7,7 +7,7 @@ Tek dosya: `index.html`. Dış dosya, font, görsel, müzik yok; karakter ("Pofu
 
 | Adres parametresi | Anlamı |
 |---|---|
-| `?debug=1` | Test panelini açar (yayında gizli kalsın; `D` tuşu da açar/kapar) |
+| `?clean=1` | Alttaki prototip hediye panelini gizler (yayın için; `D` tuşu da açar/kapar) |
 | `?demo=1` | Sahte olaylarla kendi kendine oynar (deneme için) |
 | `?goal=50` | Hedef adımı (varsayılan 100; hedef geçilince +50 artar) |
 | `?maxreps=30` | Tek hediye olayından çekilecek en çok şınav (varsayılan 50) |

@@ -8,13 +8,13 @@
   html,body{margin:0;height:100%;background:#05030c;overflow:hidden;-webkit-user-select:none;user-select:none}
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
   canvas{display:block;touch-action:none;cursor:pointer}
-  #panel{position:fixed;left:8px;top:8px;z-index:5;display:none;flex-direction:column;gap:6px;
-    padding:10px;background:rgba(10,5,30,.88);border:1px solid #6a4bd8;border-radius:10px;
-    font:13px/1.3 system-ui,sans-serif;color:#fff;width:190px}
-  #panel b{font-size:12px;letter-spacing:.08em;color:#ffd23f}
-  #panel button{font:inherit;padding:7px;border-radius:7px;border:0;background:#3b2ad1;color:#fff;cursor:pointer}
+  #panel{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;
+    padding:8px;background:rgba(10,5,30,.92);border-top:1px solid #6a4bd8;font:13px/1.3 system-ui,sans-serif;color:#fff}
+  #panel b{font-size:11px;letter-spacing:.08em;color:#ffd23f;width:100%;text-align:center}
+  #panel input{font:inherit;padding:7px;border-radius:7px;border:1px solid #6a4bd8;background:#1a0f40;color:#fff;width:120px}
+  #panel button{font:inherit;padding:8px 10px;border-radius:7px;border:0;background:#3b2ad1;color:#fff;cursor:pointer}
   #panel button:hover{background:#5846ee}
-  #panel small{opacity:.7}
+  #panel small{opacity:.7;width:100%;text-align:center;font-size:11px}
 </style>
 </head>
 <body>
@@ -710,12 +710,14 @@ const NAMES = ['pofuduk', 'gizli_aslan', 'MaviBulut', 'kaplan35', 'Yıldız', '�
 const randName = () => pick(NAMES);
 const panel = document.getElementById('panel');
 (function buildPanel() {
-  const b = document.createElement('b'); b.textContent = 'TEST PANELİ (D: gizle)'; panel.appendChild(b);
-  [['Hediye +1', () => api.gift({ user: randName(), gift: 'Gül', count: 1 })],
-   ['Hediye +5', () => api.gift({ user: randName(), gift: 'Kalp', count: 5 })],
-   ['Hediye +25', () => api.gift({ user: randName(), gift: 'Aslan', count: 25 })],
+  const b = document.createElement('b'); b.textContent = 'PROTOTİP – hediye gönder, sonucu üstte gör (D: gizle · yayında ?clean=1)'; panel.appendChild(b);
+  const nameIn = document.createElement('input'); nameIn.type = 'text'; nameIn.placeholder = 'kullanıcı adı'; nameIn.maxLength = 40; nameIn.setAttribute('aria-label', 'Gönderen adı'); panel.appendChild(nameIn);
+  const who = () => nameIn.value.trim() || randName();
+  [['Hediye ×1', () => api.gift({ user: who(), gift: 'Gül', count: 1 })],
+   ['Hediye ×5', () => api.gift({ user: who(), gift: 'Kalp', count: 5 })],
+   ['Hediye ×25', () => api.gift({ user: who(), gift: 'Aslan', count: 25 })],
    ['Kalp ×10', () => api.heart(10)],
-   ['KATIL yaz', () => api.chat({ user: randName() + ((Math.random() * 99) | 0), text: 'KATIL' })],
+   ['KATIL yaz', () => api.chat({ user: nameIn.value.trim() || randName() + ((Math.random() * 99) | 0), text: 'KATIL' })],
    ['Ses aç/kapat', () => { Snd.ensure(); Snd.on = !Snd.on; }],
    ['Sıfırla', () => api.reset()]].forEach(([l, fn]) => {
     const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = l;
@@ -724,9 +726,9 @@ const panel = document.getElementById('panel');
   const s = document.createElement('small'); s.textContent = 'Kısayollar: G hediye · B 5\'li · H kalp · J katıl · M ses'; panel.appendChild(s);
 })();
 const togglePanel = () => { panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex'; };
-if (params.get('debug') === '1') panel.style.display = 'flex';
+if (params.get('clean') !== '1') panel.style.display = 'flex';   // prototipte açık; yayın için ?clean=1
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.target && e.target.tagName === 'INPUT')) return;
   Snd.ensure();
   switch (e.key.toLowerCase()) {
     case 'd': togglePanel(); break;
